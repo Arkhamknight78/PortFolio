@@ -15,6 +15,8 @@ export interface Profile {
 export interface Highlight {
   value: string
   label: string
+  /** Small before → after line under the value, e.g. "25s → 1.3s". */
+  detail?: string
 }
 
 export interface Job {
@@ -25,6 +27,19 @@ export interface Job {
   location: string
   points: string[]
   stack: string[]
+  /** Award shown as a badge next to the role. */
+  award?: string
+}
+
+export interface RecognitionItem {
+  kind: 'Award' | 'Publication'
+  title: string
+  issuer: string
+  /** One line on what it is for. */
+  note: string
+  /** Optional impact numbers shown as chips under the note. */
+  stats?: { value: string; label: string }[]
+  href?: string
 }
 
 export interface Project {
@@ -45,6 +60,8 @@ export interface Project {
 export interface SkillGroup {
   group: string
   items: string[]
+  /** Colour for the group's title dot and chips (see .tone-* in styles.css). */
+  tone: 'green' | 'cyan' | 'sky' | 'violet' | 'amber' | 'rose'
 }
 
 export interface ArchNode {
@@ -96,7 +113,7 @@ export const profile: Profile = {
 }
 
 export const highlights: Highlight[] = [
-  { value: '25s → 1.3s', label: 'p99 contact search latency on sharded data' },
+  { value: '19× faster', detail: '25s → 1.3s', label: 'p99 contact search latency on sharded data' },
   { value: '1M+', label: 'rows per customer migrated without table locks' },
   // { value: '−10%', label: 'monthly support tickets via self-serve export' },
   { value: '16+', label: 'MCP tools taken to production' },
@@ -120,6 +137,7 @@ export const experience: Job[] = [
       'Contributed to the launch of JustCall’s MCP Server, productionizing 16+ MCP tools (schema validation, input sanitization, error handling, API standardization) for LLM-agent interoperability.',
       'Maintained 80%+ unit test coverage with GitHub Actions CI/CD, and took part in code reviews of teammates’ pull requests.',
     ],
+    award: 'Best New Joinee',
     stack: ['TypeScript', 'NestJS', 'Golang', 'MongoDB', 'MySQL', 'Redis', 'Google Cloud Pub/Sub', 'Google Cloud Storage', 'Docker', 'GitHub Actions', 'Zapier'],
   },
   {
@@ -200,18 +218,33 @@ export const projects: Project[] = [
 ]
 
 export const skills: SkillGroup[] = [
-  { group: 'Languages', items: ['TypeScript', 'JavaScript', 'Golang', 'Java', 'C++', 'SQL'] },
-  { group: 'Backend', items: ['Spring Boot', 'NestJS', 'Node.js', 'Express', 'REST', 'GraphQL', 'JWT / OAuth'] },
-  { group: 'Data', items: ['MongoDB', 'MySQL', 'Redis', 'ClickHouse'] },
-  { group: 'Infra & tooling', items: ['GCP', 'Google Cloud Pub/Sub', 'Docker', 'Git', 'GitHub Actions', 'Postman', 'Netlify'] },
-  { group: 'AI tools', items: ['Claude', 'ChatGPT', 'Cursor'] },
-  { group: 'Foundations', items: ['System design', 'DSA', 'OOP', 'DBMS', 'Operating systems', 'Networks'] },
+  { group: 'Languages', items: ['TypeScript', 'JavaScript', 'Golang', 'Java', 'C++', 'SQL'], tone: 'sky' },
+  { group: 'Backend', items: ['Spring Boot', 'NestJS', 'Node.js', 'Express', 'REST', 'GraphQL', 'JWT / OAuth'], tone: 'green' },
+  { group: 'Data', items: ['MongoDB', 'MySQL', 'Redis', 'ClickHouse'], tone: 'cyan' },
+  { group: 'Infra & tooling', items: ['GCP', 'Google Cloud Pub/Sub', 'Docker', 'Git', 'GitHub Actions', 'Postman', 'Netlify'], tone: 'amber' },
+  { group: 'AI tools', items: ['Claude', 'ChatGPT', 'Cursor'], tone: 'violet' },
+  { group: 'Foundations', items: ['System design', 'DSA', 'OOP', 'DBMS', 'Operating systems', 'Networks'], tone: 'rose' },
 ]
 
-export const publication: { title: string; venue: string } = {
-  title: 'Hybrid Integration of PV, Fuel Cell and Battery for DC Microgrid',
-  venue: 'IEEE conference',
-}
+export const recognition: RecognitionItem[] = [
+  {
+    kind: 'Award',
+    title: 'Best New Joinee Award',
+    issuer: 'SaaSLabs · JustCall',
+    note: 'Recognised in my first year on the backend team. Some of what shipped in that year:',
+    stats: [
+      { value: '25s → 1.3s', label: 'p99 contact search' },
+      { value: '16+', label: 'MCP tools in production' },
+      { value: '−10%', label: 'monthly support tickets' },
+    ],
+  },
+  {
+    kind: 'Publication',
+    title: 'Hybrid Integration of PV, Fuel Cell and Battery for DC Microgrid',
+    issuer: 'IEEE conference',
+    note: 'International research paper, presented at an IEEE conference.',
+  },
+]
 
 // High-level system design views for the SaaSLabs role (kept to what is public
 // on the resume — no internal service names or infra details).

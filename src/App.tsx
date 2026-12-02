@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { profile, highlights, experience, skills, publication, saaslabsDesigns } from './data'
+import { profile, highlights, experience, skills, recognition, saaslabsDesigns } from './data'
 import { SystemDesign } from './components/Diagrams'
 import LeetCode from './components/LeetCode'
 import { FeaturedProjects, GitHubActivity, GitHubIcon } from './components/GitHub'
@@ -10,6 +10,7 @@ const NAV: [id: string, label: string][] = [
   ['projects', 'Projects'],
   ['stats', 'Stats'],
   ['skills', 'Skills'],
+  ['recognition', 'Recognition'],
   ['contact', 'Contact'],
 ]
 
@@ -139,7 +140,10 @@ function Experience() {
                   {job.company}
                   {job.product && <span className="muted"> · {job.product}</span>}
                 </h3>
-                <div className="job-role">{job.role}</div>
+                <div className="job-role">
+                  {job.role}
+                  {job.award && <span className="badge-award">★ {job.award}</span>}
+                </div>
               </div>
               <div className="job-meta">
                 <span>{job.period}</span>
@@ -162,7 +166,7 @@ function Skills() {
   return (
     <div className="skills">
       {skills.map((g) => (
-        <Card title={g.group} className="reveal" key={g.group}>
+        <Card title={g.group} className={`skill-group tone-${g.tone} reveal`} key={g.group}>
           <Chips items={g.items} />
         </Card>
       ))}
@@ -170,14 +174,26 @@ function Skills() {
   )
 }
 
-function AdditionalInfo() {
+function Recognition() {
   return (
-    <div className="skills">
-        <Card title="Publication" className="pub reveal">
-        <p>
-          <em>{publication.title}</em> — {publication.venue}
-        </p>
-      </Card>
+    <div className="recognition">
+      {recognition.map((r) => (
+        <Card title={r.kind} className={`rec reveal ${r.stats ? 'has-stats' : ''}`} key={r.title}>
+          <h3>{r.title}</h3>
+          <div className="rec-issuer">{r.issuer}</div>
+          <p>{r.note}</p>
+          {r.stats && (
+            <div className="rec-stats">
+              {r.stats.map((s) => (
+                <div key={s.label}>
+                  <strong>{s.value}</strong>
+                  <span>{s.label}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      ))}
     </div>
   )
 }
@@ -222,6 +238,7 @@ export default function App() {
   useReveal()
   return (
     <>
+      <div className="aurora" aria-hidden />
       <div className="bg-grid" aria-hidden />
       <Nav />
       <main>
@@ -246,11 +263,11 @@ export default function App() {
         <Section id="skills" index="04" title="Toolbox">
           <Skills />
         </Section>
-        <Section id="contact" index="05" title="Contact">
-          <Contact />
-        <Section id="skills" index="06" title="Research Publication">
-          <AdditionalInfo />
+        <Section id="recognition" index="05" title="Recognition" kicker="Small list, earned the hard way.">
+          <Recognition />
         </Section>
+        <Section id="contact" index="06" title="Contact">
+          <Contact />
         </Section>
       </main>
       <footer className="footer">
