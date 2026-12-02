@@ -1,4 +1,4 @@
-import { useGithubRepos, useGithubContributions, timeAgo } from '../hooks/useApi'
+import { useGithubRepos, timeAgo } from '../hooks/useApi'
 import { profile, projects } from '../data'
 import { Flow } from './Diagrams'
 import { Chips, StatGrid, type Stat } from './ui'
@@ -60,7 +60,6 @@ export function FeaturedProjects() {
 
 export function GitHubActivity() {
   const { data: repos, live } = useGithubRepos()
-  const { data: contrib } = useGithubContributions()
   const featured = new Set(projects.map((p) => p.repo))
   const own = repos.filter((r) => !r.fork && r.name !== profile.github)
 
@@ -73,9 +72,6 @@ export function GitHubActivity() {
 
   const stats: Stat[] = [
     { value: own.length, label: 'public repositories' },
-    ...(contrib?.total != null
-      ? [{ value: contrib.total.toLocaleString('en-US'), label: 'contributions this year' }]
-      : []),
     { value: own[0] ? timeAgo(own[0].pushed_at) : '—', label: 'last push' },
   ]
 

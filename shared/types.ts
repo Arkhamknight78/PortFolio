@@ -1,4 +1,4 @@
-// Contracts shared by the Netlify Functions (producers) and the React app (consumer).
+// Contracts shared with the API the site consumes (leetcode-sync, GitHub REST).
 
 export type Difficulty = 'all' | 'easy' | 'medium' | 'hard'
 export type DifficultyCounts = Record<Difficulty, number>
@@ -20,14 +20,6 @@ export interface LeetCodeStats {
   languages: NamedCount[]
   topTags: NamedCount[]
   fetchedAt: string | null
-}
-
-export interface GitHubContributions {
-  total: number
-}
-
-export interface ApiError {
-  error: string
 }
 
 /** Subset of the GitHub REST `GET /users/:user/repos` item we rely on. */

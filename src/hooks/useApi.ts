@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { profile } from '../data'
-import type { GitHubContributions, GitHubRepo, LeetCodeStats } from '../../shared/types'
+import type { GitHubRepo, LeetCodeStats } from '../../shared/types'
 import leetcodeSnapshot from '../leetcode-snapshot.json'
 
 export interface ApiState<T> {
@@ -9,25 +9,42 @@ export interface ApiState<T> {
   live: boolean
 }
 
-const cache = new Map<string, ApiState<unknown>>()
+// One request per URL for the whole page: components that mount together share
+// the in-flight promise, and later ones read the finished result synchronously.
+const requests = new Map<string, Promise<unknown>>()
+const results = new Map<string, unknown>()
 
+function load(url: string): Promise<unknown> {
+  let request = requests.get(url)
+  if (!request) {
+    request = fetch(url)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((data: unknown) => {
+        results.set(url, data)
+        return data
+      })
+    // A failed request is forgotten, so a later mount can try again.
+    request.catch(() => requests.delete(url))
+    requests.set(url, request)
+  }
+  return request
+}
+
+/**
+ * Shows `fallback` straight away, then swaps in the live response once it
+ * arrives. On any error the fallback stays and `live` stays false.
+ */
 function useFetch<T>(url: string, fallback: T): ApiState<T> {
-  const [state, setState] = useState<ApiState<T>>(
-    () => (cache.get(url) as ApiState<T> | undefined) ?? { data: fallback, live: false },
+  const [state, setState] = useState<ApiState<T>>(() =>
+    results.has(url) ? { data: results.get(url) as T, live: true } : { data: fallback, live: false },
   )
 
   useEffect(() => {
-    if (cache.has(url)) return
+    if (state.live) return
     let cancelled = false
-    fetch(url)
-      .then((r): Promise<T | null> => {
-        if (r.status === 204) return Promise.resolve(null)
-        return r.ok ? (r.json() as Promise<T>) : Promise.reject(new Error(`HTTP ${r.status}`))
-      })
+    load(url)
       .then((data) => {
-        const next: ApiState<T> = data ? { data, live: true } : { data: fallback, live: false }
-        cache.set(url, next)
-        if (!cancelled) setState(next)
+        if (!cancelled) setState({ data: data as T, live: true })
       })
       .catch(() => {
         // Keep showing the fallback; the UI marks it as not live.
@@ -35,7 +52,7 @@ function useFetch<T>(url: string, fallback: T): ApiState<T> {
     return () => {
       cancelled = true
     }
-  }, [url, fallback])
+  }, [url, state.live])
 
   return state
 }
@@ -47,8 +64,6 @@ export const useGithubRepos = () =>
   useFetch<GitHubRepo[]>(`https://api.github.com/users/${profile.github}/repos?per_page=100&sort=pushed`, NO_REPOS)
 
 export const useLeetcode = () => useFetch<LeetCodeStats>('/api/leetcode', snapshot)
-
-export const useGithubContributions = () => useFetch<GitHubContributions | null>('/api/github-contributions', null)
 
 export const timeAgo = (iso: string): string => {
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000)
