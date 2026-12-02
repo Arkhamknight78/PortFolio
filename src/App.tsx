@@ -98,7 +98,7 @@ function Hero() {
 
       <div className="hero-side">
         <div className="avatar">
-          <img src="/avatar.jpg" alt="Vinayak Saxena" width="640" height="640" />
+          <img src="/avatar-graduation.jpg" alt="Vinayak Saxena" width="800" height="800" />
         </div>
         <div className="terminal" aria-hidden>
           <div className="terminal-bar"><i /><i /><i /><span>~/vinayak</span></div>
@@ -166,7 +166,14 @@ function Skills() {
           <Chips items={g.items} />
         </Card>
       ))}
-      <Card title="Publication" className="pub reveal">
+    </div>
+  )
+}
+
+function AdditionalInfo() {
+  return (
+    <div className="skills">
+        <Card title="Publication" className="pub reveal">
         <p>
           <em>{publication.title}</em> — {publication.venue}
         </p>
@@ -241,11 +248,14 @@ export default function App() {
         </Section>
         <Section id="contact" index="05" title="Contact">
           <Contact />
+        <Section id="skills" index="06" title="Research Publication">
+          <AdditionalInfo />
+        </Section>
         </Section>
       </main>
       <footer className="footer">
         <span>© {new Date().getFullYear()} Vinayak Saxena</span>
-        <span className="muted">Built with React + TypeScript + Vite · stats served by a NestJS API</span>
+        <span className="muted">Built with React + TypeScript + Vite · stats served by a Custom Homemade API</span>
       </footer>
     </>
   )

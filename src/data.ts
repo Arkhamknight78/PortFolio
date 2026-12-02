@@ -92,7 +92,7 @@ export const profile: Profile = {
     resume: 'https://drive.google.com/file/d/12rAcT4ujt9ZwXftxkyyfDPYesGQIglte/view?usp=sharing',
   },
   tagline:
-    'I build APIs, microservices and data pipelines that stay fast and boring under load — currently shipping AI voice infrastructure at SaaSLabs (JustCall).',
+    `Backend engineer. I turn 'why is this slow?' into 'oh, it's fast now'. Last seen at SaaSLabs (JustCall), shipping AI voice infrastructure and cutting p99 from 25s to 1.3s.`,
 }
 
 export const highlights: Highlight[] = [
@@ -217,6 +217,25 @@ export const publication: { title: string; venue: string } = {
 // on the resume — no internal service names or infra details).
 export const saaslabsDesigns: SystemDesignView[] = [
   {
+    id: 'mcp',
+    title: 'JustCall MCP Server',
+    caption:
+    'A Model Context Protocol server that lets AI clients act on JustCall. 16+ tools were validated, sanitised and tested end to end before launch.',
+    columns: [
+      { title: 'Clients', nodes: [{ label: 'LLM apps' }, { label: 'AI agents' }] },
+      {
+        title: 'MCP Server',
+        accent: true,
+        nodes: [
+          { label: 'Tool registry', sub: '16+ tools' },
+          { label: 'Input sanitisation', sub: 'schema validation' },
+          { label: 'End-to-end tests', sub: 'per tool' },
+        ],
+      },
+      { title: 'Platform', nodes: [{ label: 'JustCall REST APIs', sub: 'existing + new endpoints' }] },
+    ],
+  },
+  {
     id: 'aiva',
     title: 'Outbound AIVA orchestration',
     caption:
@@ -234,25 +253,6 @@ export const saaslabsDesigns: SystemDesignView[] = [
       },
       { title: 'Platforms', nodes: [{ label: 'AI Voice Agent', sub: 'conversation' }, { label: 'Voice platform', sub: 'telephony' }] },
       { title: 'Result', nodes: [{ label: 'Outbound AI call' }] },
-    ],
-  },
-  {
-    id: 'mcp',
-    title: 'JustCall MCP Server',
-    caption:
-      'A Model Context Protocol server that lets AI clients act on JustCall. 16+ tools were validated, sanitised and tested end to end before launch.',
-    columns: [
-      { title: 'Clients', nodes: [{ label: 'LLM apps' }, { label: 'AI agents' }] },
-      {
-        title: 'MCP Server',
-        accent: true,
-        nodes: [
-          { label: 'Tool registry', sub: '16+ tools' },
-          { label: 'Input sanitisation', sub: 'schema validation' },
-          { label: 'End-to-end tests', sub: 'per tool' },
-        ],
-      },
-      { title: 'Platform', nodes: [{ label: 'JustCall REST APIs', sub: 'existing + new endpoints' }] },
     ],
   },
   {
