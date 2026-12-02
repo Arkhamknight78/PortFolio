@@ -7,3 +7,5 @@ dist
 _legacy/
 # Local editor/agent config
 .claude/
+# Personal interview notes, kept out of the public repo
+PROJECT_NOTES.md

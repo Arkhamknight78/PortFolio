@@ -1,6 +1,7 @@
 import { useGithubRepos, useGithubContributions, timeAgo } from '../hooks/useApi'
 import { profile, projects } from '../data'
 import { Flow } from './Diagrams'
+import { Chips, StatGrid, type Stat } from './ui'
 
 const LANG_COLORS: Record<string, string> = {
   Java: '#e76f00',
@@ -45,11 +46,7 @@ export function FeaturedProjects() {
             <p>{p.summary}</p>
             <Flow steps={p.flow} outcome={p.outcome} />
             <div className="project-foot">
-              <div className="chips">
-                {p.stack.map((s) => (
-                  <span className="chip" key={s}>{s}</span>
-                ))}
-              </div>
+              <Chips items={p.stack} />
               <a className="repo-link" href={repoUrl(p.repo)} target="_blank" rel="noreferrer">
                 <GitHubIcon /> Source ↗
               </a>
@@ -74,6 +71,14 @@ export function GitHubActivity() {
 
   const recent = own.filter((r) => !featured.has(r.name)).slice(0, 6)
 
+  const stats: Stat[] = [
+    { value: own.length, label: 'public repositories' },
+    ...(contrib?.total != null
+      ? [{ value: contrib.total.toLocaleString('en-US'), label: 'contributions this year' }]
+      : []),
+    { value: own[0] ? timeAgo(own[0].pushed_at) : '—', label: 'last push' },
+  ]
+
   if (!live) {
     return (
       <p className="source">
@@ -84,21 +89,7 @@ export function GitHubActivity() {
 
   return (
     <div className="gh">
-      <div className="gh-stats">
-        <div className="card stat">
-          <strong>{own.length}</strong>
-          <span>public repositories</span>
-        </div>
-        {contrib?.total != null && (
-          <div className="card stat">
-            <strong>{contrib.total.toLocaleString('en-US')}</strong>
-            <span>contributions this year</span>
-          </div>
-        )}
-        <div className="card stat">
-          <strong>{own[0] ? timeAgo(own[0].pushed_at) : '—'}</strong>
-          <span>last push</span>
-        </div>
+      <StatGrid stats={stats} minColumnWidth="170px">
         <div className="card gh-langs">
           <div className="lang-bar">
             {langList.map(([l, n]) => (
@@ -113,7 +104,7 @@ export function GitHubActivity() {
             ))}
           </div>
         </div>
-      </div>
+      </StatGrid>
 
       <div className="repo-list">
         {recent.map((r) => (

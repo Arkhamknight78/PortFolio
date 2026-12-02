@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { timeAgo, useLeetcode } from '../hooks/useApi'
 import { profile } from '../data'
+import { Card, StatGrid } from './ui'
 import type { DifficultyCounts, LeetCodeStats } from '../../shared/types'
 
 type Level = Exclude<keyof DifficultyCounts, 'all'>
@@ -120,27 +121,17 @@ export default function LeetCode() {
           </div>
         </div>
 
-        <div className="lc-stats">
-          <div className="card stat">
-            <strong>#{data.ranking.toLocaleString('en-US')}</strong>
-            <span>global rank</span>
-          </div>
-          <div className="card stat">
-            <strong>{data.streak}<small> days</small></strong>
-            <span>current streak</span>
-          </div>
-          <div className="card stat">
-            <strong>{data.activeDays}</strong>
-            <span>active days</span>
-          </div>
-          <div className="card stat">
-            <strong>{data.languages[0]?.name}</strong>
-            <span>primary language</span>
-          </div>
-        </div>
+        <StatGrid
+          minColumnWidth="130px"
+          stats={[
+            { value: `#${data.ranking.toLocaleString('en-US')}`, label: 'global rank' },
+            { value: <>{data.streak}<small> days</small></>, label: 'current streak' },
+            { value: data.activeDays, label: 'active days' },
+            { value: data.languages[0]?.name ?? '—', label: 'primary language' },
+          ]}
+        />
 
-        <div className="card lc-tags">
-          <h4>Top topics</h4>
+        <Card title="Top topics" className="lc-tags">
           {data.topTags.map((t) => (
             <div className="tag-row" key={t.name}>
               <span>{t.name}</span>
@@ -150,12 +141,12 @@ export default function LeetCode() {
               <strong>{t.solved}</strong>
             </div>
           ))}
-        </div>
+        </Card>
       </div>
 
-      <div className="card">
+      <Card>
         <Heatmap calendar={data.calendar} />
-      </div>
+      </Card>
 
       <p className="source">
         <span className={`live-dot ${live ? 'on' : ''}`} />

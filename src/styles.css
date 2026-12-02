@@ -131,7 +131,7 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
   border: 1px solid var(--border-strong);
   box-shadow: 0 30px 80px -30px rgba(74, 222, 128, .25);
 }
-.avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 20%; filter: saturate(.9); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center top; filter: saturate(.9); }
 .terminal {
   position: relative; margin-top: -64px; width: 84%;
   background: rgba(13, 16, 21, .92); backdrop-filter: blur(8px);
@@ -150,14 +150,7 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 .live-dot.on { background: var(--accent); box-shadow: 0 0 0 0 rgba(74, 222, 128, .6); animation: pulse 2s infinite; }
 @keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0); } 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); } }
 
-.highlights {
-  display: grid; grid-template-columns: repeat(4, 1fr);
-  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); margin-top: 24px;
-}
-.highlight { padding: 22px 24px; border-left: 1px solid var(--border); }
-.highlight:first-child { border-left: 0; }
-.highlight strong { display: block; font-size: 30px; letter-spacing: -0.03em; font-family: var(--mono); font-weight: 500; }
-.highlight span { color: var(--muted); font-size: 14px; }
+.highlights { margin-top: 24px; }
 
 /* ---------- experience ---------- */
 .timeline { display: flex; flex-direction: column; }
@@ -253,8 +246,8 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 .flow-outcome .err { color: var(--hard); background: rgba(248, 113, 113, .12); }
 
 /* ---------- github ---------- */
-.gh-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 14px; }
-.gh-langs { grid-column: span 2; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.gh .stat-grid { margin-bottom: 14px; }
+.gh-langs { display: flex; flex-direction: column; justify-content: center; gap: 12px; }
 .lang-bar { display: flex; height: 8px; border-radius: 999px; overflow: hidden; gap: 2px; }
 .lang-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
 .lang-legend i, .repo-lang i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
@@ -272,10 +265,23 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 .repo-time { color: var(--faint); font-family: var(--mono); font-size: 12px; text-align: right; }
 
 /* ---------- stats / leetcode ---------- */
+/* ---------- shared ui: StatGrid, Card ---------- */
+/* Items share each row and grow to fill it, so any number of stats lays out
+   without empty cells; a row wraps once items would drop below --stat-min. */
+.stat-grid { display: flex; flex-wrap: wrap; gap: 14px; }
+.stat-grid > * { flex: 1 1 var(--stat-min, 160px); min-width: 0; }
+.stat-grid > .gh-langs { flex-basis: 100%; }
 .stat { display: flex; flex-direction: column; gap: 2px; padding: 18px 20px; }
 .stat strong { font-family: var(--mono); font-weight: 500; font-size: 24px; letter-spacing: -0.02em; }
 .stat strong small { font-size: 14px; color: var(--muted); }
 .stat span { color: var(--muted); font-size: 13px; }
+/* strip: one panel; each stat draws its right and bottom divider, and the
+   panel clips the ones on the outer edges, so any count lays out cleanly. */
+.stat-grid.is-strip { gap: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.stat-grid.is-strip .stat { padding: 22px 24px; box-shadow: 1px 0 0 var(--border), 0 1px 0 var(--border); }
+.stat-grid.is-strip .stat strong { font-size: 30px; letter-spacing: -0.03em; }
+.stat-grid.is-strip .stat span { font-size: 14px; }
+.card-title { font-size: 13px; font-family: var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 500; margin-bottom: 14px; }
 
 .lc { display: flex; flex-direction: column; gap: 14px; }
 .lc-grid { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr; gap: 14px; }
@@ -299,8 +305,6 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 .bar { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; }
 .bar span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
 .bar.thin { height: 4px; }
-.lc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.lc-tags h4, .skill-group h4 { font-size: 13px; font-family: var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 500; margin-bottom: 14px; }
 .tag-row { display: grid; grid-template-columns: 130px 1fr 34px; gap: 10px; align-items: center; font-size: 13px; margin-bottom: 7px; }
 .tag-row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tag-row strong { font-family: var(--mono); font-weight: 500; text-align: right; font-size: 12px; }
@@ -358,13 +362,9 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 @media (max-width: 720px) {
   .nav nav { display: none; }
   .nav .btn-sm { margin-left: auto; }
-  .highlights { grid-template-columns: 1fr 1fr; }
-  .highlight:nth-child(3) { border-left: 0; }
-  .highlight:nth-child(n+3) { border-top: 1px solid var(--border); }
   .projects, .skills, .lc-grid { grid-template-columns: 1fr; }
   .lc-main { grid-column: auto; flex-direction: column; align-items: stretch; }
   .ring { margin: 0 auto; }
-  .gh-langs { grid-column: auto; }
   .job-meta { align-items: flex-start; }
   .terminal { width: 100%; margin-top: -40px; }
   .avatar { width: 70%; }
