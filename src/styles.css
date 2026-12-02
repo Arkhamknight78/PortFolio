@@ -52,6 +52,21 @@ p { margin: 0; }
   background: radial-gradient(600px 300px at 75% 5%, rgba(74, 222, 128, 0.10), transparent 70%),
               radial-gradient(500px 300px at 10% 10%, rgba(34, 211, 238, 0.07), transparent 70%);
 }
+/* aurora: three soft glows (green, cyan, violet) across the top of the hero,
+   drifting slowly. Sits above the grid's mask so it is not clipped by it. */
+.aurora {
+  position: absolute; top: -20vh; left: 0; right: 0; height: 90vh; z-index: -1; pointer-events: none; overflow: hidden;
+  background:
+    radial-gradient(40% 55% at 18% 35%, rgba(34, 211, 238, 0.30), transparent 70%),
+    radial-gradient(38% 50% at 52% 25%, rgba(74, 222, 128, 0.24), transparent 70%),
+    radial-gradient(36% 50% at 84% 30%, rgba(167, 139, 250, 0.30), transparent 70%);
+  filter: blur(40px);
+  animation: aurora-drift 18s ease-in-out infinite alternate;
+}
+@keyframes aurora-drift {
+  from { transform: translateX(-3%) scaleY(1); }
+  to   { transform: translateX(3%) scaleY(1.12); }
+}
 
 /* ---------- nav ---------- */
 .nav {
@@ -275,6 +290,7 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 .stat strong { font-family: var(--mono); font-weight: 500; font-size: 24px; letter-spacing: -0.02em; }
 .stat strong small { font-size: 14px; color: var(--muted); }
 .stat span { color: var(--muted); font-size: 13px; }
+.stat .stat-detail { font-family: var(--mono); font-style: normal; font-size: 13px; color: var(--accent); margin-bottom: 2px; }
 /* strip: one panel; each stat draws its right and bottom divider, and the
    panel clips the ones on the outer edges, so any count lays out cleanly. */
 .stat-grid.is-strip { gap: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
@@ -327,9 +343,42 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 
 /* ---------- skills / contact ---------- */
 .skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.pub { grid-column: 1 / -1; }
-.pub p { color: var(--muted); font-size: 14px; }
-.pub em { color: var(--text); font-style: normal; }
+/* one hue per skill group: the title dot and chips pick up --tone */
+.tone-green  { --tone: #4ade80; }
+.tone-cyan   { --tone: #22d3ee; }
+.tone-sky    { --tone: #60a5fa; }
+.tone-violet { --tone: #a78bfa; }
+.tone-amber  { --tone: #fbbf24; }
+.tone-rose   { --tone: #fb7185; }
+.skill-group .card-title { display: flex; align-items: center; gap: 8px; }
+.skill-group .card-title::before {
+  content: ''; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--tone); box-shadow: 0 0 10px var(--tone);
+}
+.skill-group .chip {
+  color: color-mix(in srgb, var(--tone) 80%, var(--text));
+  border-color: color-mix(in srgb, var(--tone) 30%, transparent);
+  background: color-mix(in srgb, var(--tone) 7%, var(--surface));
+}
+
+/* recognition: the award card (with stats) takes more room than the publication */
+.recognition { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; }
+.rec { display: flex; flex-direction: column; }
+.rec h3 { font-size: 19px; }
+.rec-issuer { color: var(--accent); font-family: var(--mono); font-size: 13px; margin: 4px 0 12px; }
+.rec p { color: var(--muted); font-size: 14px; }
+.rec-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.rec-stats > div {
+  flex: 1 1 130px; display: flex; flex-direction: column; gap: 2px;
+  padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg);
+}
+.rec-stats strong { font-family: var(--mono); font-weight: 500; font-size: 17px; }
+.rec-stats span { color: var(--muted); font-size: 12px; }
+.badge-award {
+  display: inline-block; margin-left: 10px; padding: 1px 9px; border-radius: 999px; vertical-align: 2px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .04em; color: #f5c451;
+  border: 1px solid rgba(245, 196, 81, .4); background: rgba(245, 196, 81, .08);
+}
 .contact { display: flex; justify-content: space-between; align-items: center; gap: 32px; padding: 36px; flex-wrap: wrap; }
 .contact h3 { font-size: 26px; margin-bottom: 10px; }
 .contact p { max-width: 34em; }
@@ -362,7 +411,7 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 @media (max-width: 720px) {
   .nav nav { display: none; }
   .nav .btn-sm { margin-left: auto; }
-  .projects, .skills, .lc-grid { grid-template-columns: 1fr; }
+  .projects, .skills, .lc-grid, .recognition { grid-template-columns: 1fr; }
   .lc-main { grid-column: auto; flex-direction: column; align-items: stretch; }
   .ring { margin: 0 auto; }
   .job-meta { align-items: flex-start; }

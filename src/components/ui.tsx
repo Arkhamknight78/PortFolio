@@ -38,6 +38,8 @@ export function Card({
 export interface Stat {
   value: ReactNode
   label: string
+  /** Small before → after line under the value, e.g. "25s → 1.3s". */
+  detail?: string
 }
 /**
  * Responsive grid of stats, e.g. for a dashboard or page highlights.
@@ -81,6 +83,7 @@ export function StatGrid({
       {stats.map((s) => (
         <div className={itemClass} key={s.label}>
           <strong>{s.value}</strong>
+          {s.detail && <em className="stat-detail">{s.detail}</em>}
           <span>{s.label}</span>
         </div>
       ))}
