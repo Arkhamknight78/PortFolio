@@ -105,7 +105,7 @@ function Hero() {
           <pre>
             <span className="c-muted">$</span> whoami --json{'\n'}
             {'{'}{'\n'}
-            {'  '}<span className="c-key">"role"</span>: <span className="c-str">"backend engineer"</span>,{'\n'}
+            {'  '}<span className="c-key">"role"</span>: <span className="c-str">"backend engineer", "FullStack engineer"</span>,{'\n'}
             {'  '}<span className="c-key">"stack"</span>: [<span className="c-str">"NestJS"</span>, <span className="c-str">"Spring Boot"</span>, <span className="c-str">"MongoDB"</span>, <span className="c-str">"MySQL"</span>,  <span className="c-str">"ClickHouse"</span>, <span className="c-str">"Redis"</span>],{'\n'}
             {'  '}<span className="c-key">"focus"</span>: <span className="c-str">"APIs · microservices · event-driven architectures"</span>,{'\n'}
             {'  '}<span className="c-key">"open_to_work"</span>: <span className="c-num">true</span>,{'\n'}
