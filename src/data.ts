@@ -137,7 +137,7 @@ export const experience: Job[] = [
       'Contributed to the launch of JustCall’s MCP Server, productionizing 16+ MCP tools (schema validation, input sanitization, error handling, API standardization) for LLM-agent interoperability.',
       'Maintained 80%+ unit test coverage with GitHub Actions CI/CD, and took part in code reviews of teammates’ pull requests.',
     ],
-    award: 'Best New Joinee',
+    award: 'Best New Joinee Award',
     stack: ['TypeScript', 'NestJS', 'Golang', 'MongoDB', 'MySQL', 'Redis', 'Google Cloud Pub/Sub', 'Google Cloud Storage', 'Docker', 'GitHub Actions', 'Zapier'],
   },
   {
