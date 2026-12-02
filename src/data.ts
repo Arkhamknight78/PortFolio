@@ -38,6 +38,8 @@ export interface Project {
   outcome?: [string, string]
   stack: string[]
   tag: string
+  /** Spans the full grid width and gets a "Latest" badge. */
+  featured?: boolean
 }
 
 export interface SkillGroup {
@@ -147,6 +149,7 @@ export const experience: Job[] = [
 export const projects: Project[] = [
   {
     repo: 'SpringBoot-Rate-limiter',
+    featured: true,
     title: 'Distributed Rate Limiter',
     summary:
       'Gateway-level API rate limiter using the Token Bucket algorithm. Bucket state lives in Redis, so limits hold across every gateway instance.',
@@ -181,15 +184,6 @@ export const projects: Project[] = [
     flow: ['Client', 'Spring Security', 'Controllers', 'Services', 'MongoDB'],
     stack: ['Java', 'Spring Boot', 'Spring Security', 'MongoDB'],
     tag: 'REST API',
-  },
-  {
-    repo: 'Farmart_sol',
-    title: '1 TB Log Extractor',
-    summary:
-      'Extracts every log line for a given date from a ~1 TB file in constant memory by streaming line-by-line; write-up compares full-load and indexed binary-search approaches.',
-    flow: ['1 TB log file', 'Stream reader', 'Date filter', 'output_<date>.txt'],
-    stack: ['C++', 'File I/O'],
-    tag: 'Systems',
   },
   {
     repo: 'Reels-pro-nextjs',

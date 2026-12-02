@@ -224,6 +224,11 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 .projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
 .project { display: flex; flex-direction: column; gap: 12px; transition: border-color .2s, transform .2s; }
 .project:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+.project.is-featured { grid-column: 1 / -1; border-color: rgba(74, 222, 128, .35); }
+.badge-latest {
+  display: inline-block; margin-right: 8px; padding: 1px 7px; border-radius: 999px;
+  background: var(--accent); color: #04130a; letter-spacing: .04em;
+}
 .project-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .repo-meta { font-family: var(--mono); font-size: 12px; color: var(--faint); }
 .project h3 { font-size: 21px; }
