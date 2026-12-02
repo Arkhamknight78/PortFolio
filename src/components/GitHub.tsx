@@ -25,9 +25,12 @@ export function FeaturedProjects() {
       {projects.map((p) => {
         const r = byName[p.repo]
         return (
-          <article className="card project" key={p.repo}>
+          <article className={`card project ${p.featured ? 'is-featured' : ''}`} key={p.repo}>
             <div className="project-top">
-              <span className="eyebrow">{p.tag}</span>
+              <span className="eyebrow">
+                {p.featured && <span className="badge-latest">Latest</span>}
+                {p.tag}
+              </span>
               {r && (
                 <span className="repo-meta">
                   {r.stargazers_count > 0 && <>★ {r.stargazers_count} · </>}updated {timeAgo(r.pushed_at)}
