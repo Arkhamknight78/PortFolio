@@ -125,7 +125,7 @@ export const experience: Job[] = [
     company: 'SaaSLabs Software',
     product: 'JustCall',
     role: 'Software Development Engineer (SDE-1)',
-    period: 'May 2025 — Present',
+    period: 'May 2025 — Jun 2026',
     location: 'Noida',
     points: [
       'Improved contact search on large sharded datasets by redesigning retrieval workflows and adding composite indexes, cutting p99 latency from 25s to 1.3s and p99.9 from 5 min to 8s, and eliminating production queries running 2000+ seconds.',
@@ -143,7 +143,7 @@ export const experience: Job[] = [
   {
     company: 'BluSmart Mobility',
     role: 'Software Engineer Intern',
-    period: 'Feb 2025 — Apr 2025',
+    period: 'Feb 2025 — June 2025',
     location: 'Gurugram',
     points: [
       'Fixed critical backend bugs and re-engineered Slack alerting logic in Spring Boot for more reliable monitoring.',
