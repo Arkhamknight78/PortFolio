@@ -3,6 +3,7 @@ import { profile, highlights, experience, skills, publication, saaslabsDesigns }
 import { SystemDesign } from './components/Diagrams'
 import LeetCode from './components/LeetCode'
 import { FeaturedProjects, GitHubActivity, GitHubIcon } from './components/GitHub'
+import { Card, Chips, StatGrid } from './components/ui'
 
 const NAV: [id: string, label: string][] = [
   ['experience', 'Experience'],
@@ -105,9 +106,10 @@ function Hero() {
             <span className="c-muted">$</span> whoami --json{'\n'}
             {'{'}{'\n'}
             {'  '}<span className="c-key">"role"</span>: <span className="c-str">"backend engineer"</span>,{'\n'}
-            {'  '}<span className="c-key">"stack"</span>: [<span className="c-str">"NestJS"</span>, <span className="c-str">"Spring Boot"</span>, <span className="c-str">"MongoDB"</span>, <span className="c-str">"Redis"</span>],{'\n'}
-            {'  '}<span className="c-key">"focus"</span>: <span className="c-str">"APIs · microservices · AI voice"</span>,{'\n'}
-            {'  '}<span className="c-key">"open_to"</span>: <span className="c-num">true</span>{'\n'}
+            {'  '}<span className="c-key">"stack"</span>: [<span className="c-str">"NestJS"</span>, <span className="c-str">"Spring Boot"</span>, <span className="c-str">"MongoDB"</span>, <span className="c-str">"MySQL"</span>,  <span className="c-str">"ClickHouse"</span>, <span className="c-str">"Redis"</span>],{'\n'}
+            {'  '}<span className="c-key">"focus"</span>: <span className="c-str">"APIs · microservices · event-driven architectures"</span>,{'\n'}
+            {'  '}<span className="c-key">"open_to_work"</span>: <span className="c-num">true</span>,{'\n'}
+            {'  '}<span className="c-key">"notice_period"</span>: <span className="c-str">"immediate"</span>{'\n'}
             {'}'}<span className="cursor" />
           </pre>
         </div>
@@ -119,12 +121,7 @@ function Hero() {
 function Highlights() {
   return (
     <div className="highlights">
-      {highlights.map((h) => (
-        <div className="highlight reveal" key={h.label}>
-          <strong>{h.value}</strong>
-          <span>{h.label}</span>
-        </div>
-      ))}
+      <StatGrid stats={highlights} variant="strip" minColumnWidth="200px" reveal />
     </div>
   )
 }
@@ -153,9 +150,7 @@ function Experience() {
               {job.points.map((p) => <li key={p}>{p}</li>)}
             </ul>
             {i === 0 && <SystemDesign designs={saaslabsDesigns} />}
-            <div className="chips">
-              {job.stack.map((s) => <span className="chip" key={s}>{s}</span>)}
-            </div>
+            <Chips items={job.stack} />
           </div>
         </article>
       ))}
@@ -167,19 +162,15 @@ function Skills() {
   return (
     <div className="skills">
       {skills.map((g) => (
-        <div className="card skill-group reveal" key={g.group}>
-          <h4>{g.group}</h4>
-          <div className="chips">
-            {g.items.map((s) => <span className="chip" key={s}>{s}</span>)}
-          </div>
-        </div>
+        <Card title={g.group} className="reveal" key={g.group}>
+          <Chips items={g.items} />
+        </Card>
       ))}
-      <div className="card skill-group pub reveal">
-        <h4>Publication</h4>
+      <Card title="Publication" className="pub reveal">
         <p>
           <em>{publication.title}</em> — {publication.venue}
         </p>
-      </div>
+      </Card>
     </div>
   )
 }

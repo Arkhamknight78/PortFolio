@@ -96,10 +96,11 @@ export const profile: Profile = {
 }
 
 export const highlights: Highlight[] = [
-  { value: '10k+', label: 'contacts per export request' },
-  { value: '16+', label: 'MCP tools shipped to production' },
-  { value: '80%+', label: 'unit test coverage under CI gates' },
-  { value: '3', label: 'companies, 1.5+ yrs building backends' },
+  { value: '25s → 1.3s', label: 'p99 contact search latency on sharded data' },
+  { value: '1M+', label: 'rows per customer migrated without table locks' },
+  // { value: '−10%', label: 'monthly support tickets via self-serve export' },
+  { value: '16+', label: 'MCP tools taken to production' },
+  { value: '3+', label: 'companies, 1.5+ yrs building backends' },
 ]
 
 export const experience: Job[] = [
@@ -110,14 +111,16 @@ export const experience: Job[] = [
     period: 'May 2025 — Present',
     location: 'Noida',
     points: [
-      'Designed the Outbound AIVA orchestration API: AI-powered outbound calling with consent validation, dynamic variables, rate limiting and inter-service calls across AI and Voice platforms.',
-      'Contributed to the production launch of JustCall’s MCP Server — validated and deployed 16+ tools, added endpoints, end-to-end tests and input sanitisation.',
-      'Migrated critical parts of JustCall from PHP to NestJS: REST APIs for Contacts (blacklist & sharing) on MongoDB.',
-      'Built bulk export pipelines handling 10,000+ contacts per request: the report service pages through the contacts service (MySQL), streams each page to Google Cloud Storage and emails the final CSV, at 80%+ coverage under CI quality gates.',
-      'Implemented activity-driven contact discovery in JustCall Call Logs: a MySQL table pre-aggregated on every call event yields the distinct phone numbers with activity in the selected date range, which are cross-referenced with contact records using the search criteria, reducing dependence on paginated contact retrieval for high-cardinality searches.',
-      'Integrated Zapier triggers and AI Voice Agent listing APIs with consistent API contracts.',
+      'Improved contact search on large sharded datasets by redesigning retrieval workflows and adding composite indexes, cutting p99 latency from 25s to 1.3s and p99.9 from 5 min to 8s, and eliminating production queries running 2000+ seconds.',
+      'Built a Golang bulk migration service using goroutines to run phased schema migrations across sharded tables of 1M+ rows per customer, rolling out composite indexes without production table locks.',
+      'Designed a scalable self-serve contact export pipeline with asynchronous, cursor-based retrieval across microservices in 10k-record batches, cutting 10% of monthly support tickets.',
+      'Built a pre-aggregated call activity store (composite indexes, event-driven Pub/Sub pipeline, Golang backfill jobs) to surface relevant JustCall Call Log contacts by date range, reducing missed results where one name maps to thousands of numbers.',
+      'Migrated legacy PHP modules to NestJS microservices, building scalable REST APIs for Contact Management, Blacklisting and Contact Sharing on MongoDB, with Redis caching for contact detail fetches and cache invalidation on updates.',
+      'Developed backend APIs for Outbound AI voice calling: campaign orchestration, AI Voice Agent lifecycle integration, and Zapier workflow automation with external CRMs.',
+      'Contributed to the launch of JustCall’s MCP Server, productionizing 16+ MCP tools (schema validation, input sanitization, error handling, API standardization) for LLM-agent interoperability.',
+      'Maintained 80%+ unit test coverage with GitHub Actions CI/CD, and took part in code reviews of teammates’ pull requests.',
     ],
-    stack: ['TypeScript', 'NestJS', 'MongoDB', 'MySQL', 'Google Cloud Storage', 'Docker', 'SonarQube', 'Zapier'],
+    stack: ['TypeScript', 'NestJS', 'Golang', 'MongoDB', 'MySQL', 'Redis', 'Google Cloud Pub/Sub', 'Google Cloud Storage', 'Docker', 'GitHub Actions', 'Zapier'],
   },
   {
     company: 'BluSmart Mobility',
@@ -152,10 +155,10 @@ export const projects: Project[] = [
     featured: true,
     title: 'Distributed Rate Limiter',
     summary:
-      'Gateway-level API rate limiter using the Token Bucket algorithm. Bucket state lives in Redis, so limits hold across every gateway instance.',
+      'Token Bucket rate limiter at the Spring Cloud Gateway layer with configurable burst and sustained rates, using Redis-backed shared state for consistent limits across horizontally scaled instances.',
     flow: ['Client', 'Spring Cloud Gateway', 'Token Bucket', 'Redis'],
     outcome: ['200 OK', '429 Too Many'],
-    stack: ['Java', 'Spring Cloud Gateway', 'Redis'],
+    stack: ['Java', 'Spring Boot', 'Spring Cloud Gateway', 'Redis', 'Gradle'],
     tag: 'Distributed systems',
   },
   {
@@ -197,11 +200,11 @@ export const projects: Project[] = [
 ]
 
 export const skills: SkillGroup[] = [
-  { group: 'Languages', items: ['Java', 'TypeScript', 'JavaScript', 'C++', 'SQL'] },
+  { group: 'Languages', items: ['TypeScript', 'JavaScript', 'Golang', 'Java', 'C++', 'SQL'] },
   { group: 'Backend', items: ['Spring Boot', 'NestJS', 'Node.js', 'Express', 'REST', 'GraphQL', 'JWT / OAuth'] },
   { group: 'Data', items: ['MongoDB', 'MySQL', 'Redis', 'ClickHouse'] },
-  { group: 'Infra & tooling', items: ['Docker', 'Git', 'GitHub Actions', 'SonarQube', 'Postman', 'Netlify'] },
-  { group: 'AI tools', items: ['Claude', 'ChatGPT'] },
+  { group: 'Infra & tooling', items: ['GCP', 'Google Cloud Pub/Sub', 'Docker', 'Git', 'GitHub Actions', 'Postman', 'Netlify'] },
+  { group: 'AI tools', items: ['Claude', 'ChatGPT', 'Cursor'] },
   { group: 'Foundations', items: ['System design', 'DSA', 'OOP', 'DBMS', 'Operating systems', 'Networks'] },
 ]
 
@@ -256,7 +259,7 @@ export const saaslabsDesigns: SystemDesignView[] = [
     id: 'export',
     title: 'Bulk contact export',
     caption:
-      'Exports of 10,000+ contacts never load in one go: the report service pages through the contacts service and streams each page into a file on Google Cloud Storage, so memory stays flat however large the export is.',
+      'A self-serve export that cut 10% of monthly support tickets. The report service retrieves contacts asynchronously from the contacts service in 10k-record batches until there are none left, streaming every batch into a file on Google Cloud Storage, so exports of any size never sit in memory at once.',
     columns: [
       {
         title: 'Contacts service',
@@ -285,7 +288,7 @@ export const saaslabsDesigns: SystemDesignView[] = [
     ],
     steps: [
       'An export request hits the report service.',
-      'The report service calls the contacts service with an offset; it returns one page of contacts from MySQL plus a hasNext flag.',
+      'The report service asks the contacts service for the next batch; it returns up to 10k records from MySQL plus a hasNext flag.',
       'Each page is appended to the export object on Google Cloud Storage, then the offset moves forward and the loop repeats.',
       'When hasNext is false, the object is packed into a CSV and the email service is triggered to deliver it.',
     ],
@@ -294,16 +297,19 @@ export const saaslabsDesigns: SystemDesignView[] = [
     id: 'search',
     title: 'Call logs contact search',
     caption:
-      'Activity-driven contact discovery: instead of paging through every contact that matches a search and then looking for their calls, the search starts from the much smaller set of numbers that actually had calls in the date range, read from a MySQL table pre-aggregated on every call event. High-cardinality searches no longer depend on paginated contact retrieval.',
+      'One contact name can map to thousands of phone numbers, so paging through matching contacts and then looking for their calls missed results. The search now starts from the numbers that actually had calls in the date range, read from a pre-aggregated call activity store fed by Pub/Sub events and backfilled by Golang jobs.',
     columns: [
       {
-        title: 'Call events',
-        nodes: [{ label: 'Every call', sub: 'customer · number · time' }],
+        title: 'Event pipeline',
+        nodes: [
+          { label: 'Call events', sub: 'via Pub/Sub' },
+          { label: 'Golang backfill', sub: 'historical calls' },
+        ],
         link: { label: 'pre-aggregate' },
       },
       {
-        title: 'MySQL',
-        nodes: [{ label: 'Call activity table', sub: 'numbers with calls, by date' }],
+        title: 'Call activity store',
+        nodes: [{ label: 'MySQL', sub: 'composite indexes' }],
         link: { label: 'distinct numbers in date range', kind: 'duplex' },
       },
       {
@@ -319,7 +325,7 @@ export const saaslabsDesigns: SystemDesignView[] = [
       { title: 'Contact records', nodes: [{ label: 'Matching contacts', sub: 'with call activity' }] },
     ],
     steps: [
-      'Every call event updates a separate MySQL table that pre-aggregates which phone numbers had call activity, per customer and date.',
+      'Call events flow through Pub/Sub into a MySQL call activity store that pre-aggregates which phone numbers had calls, per customer and date. Golang backfill jobs filled in historical data.',
       'A search arrives with a date range and contact search criteria.',
       'The search reads the distinct phone numbers with call activity in that range from the pre-aggregated table.',
       'Those numbers are cross-referenced with contact records using the search criteria, so only contacts that actually had calls are considered.',
