@@ -16,5 +16,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["netlify", "shared", "vite.config.ts"]
+  "include": ["shared", "vite.config.ts"]
 }
