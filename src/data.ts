@@ -93,6 +93,8 @@ export interface SystemDesignView {
   columns: ArchColumn[]
   /** Optional numbered walkthrough shown under the diagram. */
   steps?: string[]
+  /** Optional link to public source code, shown after the caption. */
+  source?: { label: string; href: string }
 }
 
 export const profile: Profile = {
@@ -134,7 +136,7 @@ export const experience: Job[] = [
       'Built a pre-aggregated call activity store (composite indexes, event-driven Pub/Sub pipeline, Golang backfill jobs) to surface relevant JustCall Call Log contacts by date range, reducing missed results where one name maps to thousands of numbers.',
       'Migrated legacy PHP modules to NestJS microservices, building scalable REST APIs for Contact Management, Blacklisting and Contact Sharing on MongoDB, with Redis caching for contact detail fetches and cache invalidation on updates.',
       'Developed backend APIs for Outbound AI voice calling: campaign orchestration, AI Voice Agent lifecycle integration, and Zapier workflow automation with external CRMs.',
-      'Contributed to the launch of JustCall’s MCP Server, productionizing 16+ MCP tools (schema validation, input sanitization, error handling, API standardization) for LLM-agent interoperability.',
+      'Contributed to the launch of JustCall’s open-source MCP Server: tested every tool before release, sanity-checked requests and responses against the JustCall API and made the required corrections, then added the list_blacklist_contacts tool.',
       'Maintained 80%+ unit test coverage with GitHub Actions CI/CD, and took part in code reviews of teammates’ pull requests.',
     ],
     award: 'Best New Joinee Award',
@@ -253,19 +255,49 @@ export const saaslabsDesigns: SystemDesignView[] = [
     id: 'mcp',
     title: 'JustCall MCP Server',
     caption:
-    'A Model Context Protocol server that lets AI clients act on JustCall. 16+ tools were validated, sanitised and tested end to end before launch.',
+      'JustCall’s open-source MCP server: 60+ tools that let Claude, ChatGPT and Cursor run calls, SMS, contacts and campaigns on JustCall and SalesDialer.',
+    source: { label: 'Arkhamknight78/justcall-mcp-server', href: 'https://github.com/Arkhamknight78/justcall-mcp-server' },
     columns: [
-      { title: 'Clients', nodes: [{ label: 'LLM apps' }, { label: 'AI agents' }] },
+      {
+        title: 'AI clients',
+        entry: 'User prompt',
+        nodes: [
+          { label: 'Claude · ChatGPT · Cursor', sub: 'LLM picks a tool' },
+          { label: 'Tool arguments', sub: 'filled from the chat' },
+        ],
+        link: { label: 'tool call · Bearer token', kind: 'duplex' },
+      },
+      {
+        title: 'Cloudflare Worker',
+        nodes: [
+          { label: '/mcp · /sse', sub: 'Streamable HTTP + SSE' },
+          { label: 'Auth', sub: 'OAuth2 (PKCE) or API key' },
+        ],
+        link: { label: 'MCP session' },
+      },
       {
         title: 'MCP Server',
         accent: true,
         nodes: [
-          { label: 'Tool registry', sub: '16+ tools' },
-          { label: 'Input sanitisation', sub: 'schema validation' },
-          { label: 'End-to-end tests', sub: 'per tool' },
+          { label: 'Tool registry', sub: 'JustCall + SalesDialer tools' },
+          { label: 'Zod input schemas', sub: 'describe each argument' },
+          { label: 'Tool handler', sub: 'API result → MCP response' },
+        ],
+        link: { label: 'REST · user’s credentials', kind: 'duplex' },
+      },
+      {
+        title: 'Platform',
+        nodes: [
+          { label: 'JustCall API v2.1', sub: 'api.justcall.io' },
+          { label: 'SalesDialer API', sub: 'campaigns · calls' },
         ],
       },
-      { title: 'Platform', nodes: [{ label: 'JustCall REST APIs', sub: 'existing + new endpoints' }] },
+    ],
+    steps: [
+      'A user asks Claude or ChatGPT to do something in JustCall. The LLM picks a tool and fills its arguments from the conversation, asking the user for anything missing; each tool’s schema descriptions tell it what every field means.',
+      'The client calls mcp.justcall.host/mcp with a Bearer token (an OAuth2 token or the user’s API key and secret). The Cloudflare Worker refuses requests without one.',
+      'The MCP server routes the call to the tool’s handler, which calls the JustCall or SalesDialer API with the user’s own credentials.',
+      'The API response, or its error, is wrapped as an MCP result and returned to the LLM, which answers the user.',
     ],
   },
   {
