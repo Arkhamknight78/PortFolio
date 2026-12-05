@@ -78,7 +78,17 @@ export function SystemDesign({ designs }: { designs: SystemDesignView[] }) {
           </div>
         ))}
       </div>
-      <p className="sysdesign-caption">{design.caption}</p>
+      <p className="sysdesign-caption">
+        {design.caption}
+        {design.source && (
+          <>
+            {' '}
+            <a className="sysdesign-source" href={design.source.href} target="_blank" rel="noreferrer">
+              {design.source.label} ↗
+            </a>
+          </>
+        )}
+      </p>
       {design.steps && (
         <ol className="sysdesign-steps">
           {design.steps.map((step) => (

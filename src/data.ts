@@ -93,6 +93,8 @@ export interface SystemDesignView {
   columns: ArchColumn[]
   /** Optional numbered walkthrough shown under the diagram. */
   steps?: string[]
+  /** Optional link to public source code, shown after the caption. */
+  source?: { label: string; href: string }
 }
 
 export const profile: Profile = {
@@ -125,7 +127,7 @@ export const experience: Job[] = [
     company: 'SaaSLabs Software',
     product: 'JustCall',
     role: 'Software Development Engineer (SDE-1)',
-    period: 'May 2025 — Jun 2026',
+    period: 'Jun 2025 — Jun 2026',
     location: 'Noida',
     points: [
       'Improved contact search on large sharded datasets by redesigning retrieval workflows and adding composite indexes, cutting p99 latency from 25s to 1.3s and p99.9 from 5 min to 8s, and eliminating production queries running 2000+ seconds.',
@@ -134,7 +136,7 @@ export const experience: Job[] = [
       'Built a pre-aggregated call activity store (composite indexes, event-driven Pub/Sub pipeline, Golang backfill jobs) to surface relevant JustCall Call Log contacts by date range, reducing missed results where one name maps to thousands of numbers.',
       'Migrated legacy PHP modules to NestJS microservices, building scalable REST APIs for Contact Management, Blacklisting and Contact Sharing on MongoDB, with Redis caching for contact detail fetches and cache invalidation on updates.',
       'Developed backend APIs for Outbound AI voice calling: campaign orchestration, AI Voice Agent lifecycle integration, and Zapier workflow automation with external CRMs.',
-      'Contributed to the launch of JustCall’s MCP Server, productionizing 16+ MCP tools (schema validation, input sanitization, error handling, API standardization) for LLM-agent interoperability.',
+      'Contributed to the launch of JustCall’s open-source MCP Server: tested every tool before release, sanity-checked requests and responses against the JustCall API and made the required corrections, then added the list_blacklist_contacts tool.',
       'Maintained 80%+ unit test coverage with GitHub Actions CI/CD, and took part in code reviews of teammates’ pull requests.',
     ],
     award: 'Best New Joinee Award',
@@ -143,7 +145,7 @@ export const experience: Job[] = [
   {
     company: 'BluSmart Mobility',
     role: 'Software Engineer Intern',
-    period: 'Feb 2025 — June 2025',
+    period: 'Feb 2025 — Jun 2025',
     location: 'Gurugram',
     points: [
       'Fixed critical backend bugs and re-engineered Slack alerting logic in Spring Boot for more reliable monitoring.',
@@ -253,77 +255,49 @@ export const saaslabsDesigns: SystemDesignView[] = [
     id: 'mcp',
     title: 'JustCall MCP Server',
     caption:
-    'A Model Context Protocol server that lets AI clients act on JustCall. 16+ tools were validated, sanitised and tested end to end before launch.',
+      'JustCall’s open-source MCP server: 60+ tools that let Claude, ChatGPT and Cursor run calls, SMS, contacts and campaigns on JustCall and SalesDialer.',
+    source: { label: 'Arkhamknight78/justcall-mcp-server', href: 'https://github.com/Arkhamknight78/justcall-mcp-server' },
     columns: [
-      { title: 'Clients', nodes: [{ label: 'LLM apps' }, { label: 'AI agents' }] },
+      {
+        title: 'AI clients',
+        entry: 'User prompt',
+        nodes: [
+          { label: 'Claude · ChatGPT · Cursor', sub: 'LLM picks a tool' },
+          { label: 'Tool arguments', sub: 'filled from the chat' },
+        ],
+        link: { label: 'tool call · Bearer token', kind: 'duplex' },
+      },
+      {
+        title: 'Cloudflare Worker',
+        nodes: [
+          { label: '/mcp · /sse', sub: 'Streamable HTTP + SSE' },
+          { label: 'Auth', sub: 'OAuth2 (PKCE) or API key' },
+        ],
+        link: { label: 'MCP session' },
+      },
       {
         title: 'MCP Server',
         accent: true,
         nodes: [
-          { label: 'Tool registry', sub: '16+ tools' },
-          { label: 'Input sanitisation', sub: 'schema validation' },
-          { label: 'End-to-end tests', sub: 'per tool' },
+          { label: 'Tool registry', sub: 'JustCall + SalesDialer tools' },
+          { label: 'Zod input schemas', sub: 'describe each argument' },
+          { label: 'Tool handler', sub: 'API result → MCP response' },
         ],
+        link: { label: 'REST · user’s credentials', kind: 'duplex' },
       },
-      { title: 'Platform', nodes: [{ label: 'JustCall REST APIs', sub: 'existing + new endpoints' }] },
-    ],
-  },
-  {
-    id: 'aiva',
-    title: 'Outbound AIVA orchestration',
-    caption:
-      'One API fronts AI-powered outbound calling. Every request is consent-checked, has its dynamic variables resolved and is rate limited before being fanned out to the AI and Voice platforms.',
-    columns: [
-      { title: 'Callers', nodes: [{ label: 'Public API' }, { label: 'Zapier trigger' }, { label: 'Campaigns' }] },
       {
-        title: 'Orchestration API',
-        accent: true,
+        title: 'Platform',
         nodes: [
-          { label: 'Consent validation', sub: 'reject if no opt-in' },
-          { label: 'Variable resolver', sub: 'dynamic call context' },
-          { label: 'Rate limiter', sub: 'throttle outbound' },
+          { label: 'JustCall API v2.1', sub: 'api.justcall.io' },
+          { label: 'SalesDialer API', sub: 'campaigns · calls' },
         ],
       },
-      { title: 'Platforms', nodes: [{ label: 'AI Voice Agent', sub: 'conversation' }, { label: 'Voice platform', sub: 'telephony' }] },
-      { title: 'Result', nodes: [{ label: 'Outbound AI call' }] },
-    ],
-  },
-  {
-    id: 'export',
-    title: 'Bulk contact export',
-    caption:
-      'A self-serve export that cut 10% of monthly support tickets. The report service retrieves contacts asynchronously from the contacts service in 10k-record batches until there are none left, streaming every batch into a file on Google Cloud Storage, so exports of any size never sit in memory at once.',
-    columns: [
-      {
-        title: 'Contacts service',
-        nodes: [
-          { label: 'Contacts API', sub: 'page by offset' },
-          { label: 'MySQL', sub: 'contacts store' },
-        ],
-        link: { label: 'offset ⇄ page + hasNext', kind: 'loop' },
-      },
-      {
-        title: 'Report service',
-        accent: true,
-        entry: 'Export request',
-        nodes: [
-          { label: 'Pagination loop', sub: 'offset += limit' },
-          { label: 'Page appender', sub: 'one page at a time' },
-        ],
-        link: { label: 'append each page' },
-      },
-      {
-        title: 'Google Cloud Storage',
-        nodes: [{ label: 'Export object', sub: 'packed to CSV at end' }],
-        link: { label: 'hasNext = false' },
-      },
-      { title: 'Email service', nodes: [{ label: 'Export email', sub: 'CSV delivered' }] },
     ],
     steps: [
-      'An export request hits the report service.',
-      'The report service asks the contacts service for the next batch; it returns up to 10k records from MySQL plus a hasNext flag.',
-      'Each page is appended to the export object on Google Cloud Storage, then the offset moves forward and the loop repeats.',
-      'When hasNext is false, the object is packed into a CSV and the email service is triggered to deliver it.',
+      'A user asks Claude or ChatGPT to do something in JustCall. The LLM picks a tool and fills its arguments from the conversation, asking the user for anything missing; each tool’s schema descriptions tell it what every field means.',
+      'The client calls mcp.justcall.host/mcp with a Bearer token (an OAuth2 token or the user’s API key and secret). The Cloudflare Worker refuses requests without one.',
+      'The MCP server routes the call to the tool’s handler, which calls the JustCall or SalesDialer API with the user’s own credentials.',
+      'The API response, or its error, is wrapped as an MCP result and returned to the LLM, which answers the user.',
     ],
   },
   {
@@ -362,6 +336,64 @@ export const saaslabsDesigns: SystemDesignView[] = [
       'A search arrives with a date range and contact search criteria.',
       'The search reads the distinct phone numbers with call activity in that range from the pre-aggregated table.',
       'Those numbers are cross-referenced with contact records using the search criteria, so only contacts that actually had calls are considered.',
+    ],
+  },
+    {
+    id: 'export',
+    title: 'Bulk contact export',
+    caption:
+      'A self-serve export that cut 10% of monthly support tickets. The report service retrieves contacts asynchronously from the contacts service in 10k-record batches until there are none left, streaming every batch into a file on Google Cloud Storage, so exports of any size never sit in memory at once.',
+    columns: [
+      {
+        title: 'Contacts service',
+        nodes: [
+          { label: 'Contacts API', sub: 'id > lastId · LIMIT 10,001' },
+          { label: 'MySQL', sub: 'contacts store' },
+        ],
+        link: { label: 'lastId ⇄ 10k rows + hasNext', kind: 'loop' },
+      },
+      {
+        title: 'Report service',
+        accent: true,
+        entry: 'Export request',
+        nodes: [
+          { label: 'Keyset cursor', sub: 'lastId = 10,000th row' },
+          { label: 'Page appender', sub: 'one page at a time' },
+        ],
+        link: { label: 'append each page' },
+      },
+      {
+        title: 'Google Cloud Storage',
+        nodes: [{ label: 'Export object', sub: 'packed to CSV at end' }],
+        link: { label: 'hasNext = false' },
+      },
+      { title: 'Email service', nodes: [{ label: 'Export email', sub: 'CSV delivered' }] },
+    ],
+    steps: [
+      'An export request hits the report service.',
+      'The report service asks the contacts service for the rows after its cursor (lastId). MySQL reads id > lastId with LIMIT 10,001: the first 10k are returned, and the extra row only tells the service whether hasNext is true.',
+      'Each page is appended to the export object on Google Cloud Storage, then lastId becomes the id of the 10,000th row and the loop repeats, so the lookahead row is fetched again as the first row of the next batch.',
+      'When hasNext is false, the object is packed into a CSV and the email service is triggered to deliver it.',
+    ],
+  },
+  {
+    id: 'aiva',
+    title: 'Outbound AIVA orchestration',
+    caption:
+      'One API fronts AI-powered outbound calling. Every request is consent-checked, has its dynamic variables resolved and is rate limited before being fanned out to the AI and Voice platforms.',
+    columns: [
+      { title: 'Callers', nodes: [{ label: 'Public API' }, { label: 'Zapier trigger' }, { label: 'Campaigns' }] },
+      {
+        title: 'Orchestration API',
+        accent: true,
+        nodes: [
+          { label: 'Consent validation', sub: 'reject if no opt-in' },
+          { label: 'Variable resolver', sub: 'dynamic call context' },
+          { label: 'Rate limiter', sub: 'throttle outbound' },
+        ],
+      },
+      { title: 'Platforms', nodes: [{ label: 'AI Voice Agent', sub: 'conversation' }, { label: 'Voice platform', sub: 'telephony' }] },
+      { title: 'Result', nodes: [{ label: 'Outbound AI call' }] },
     ],
   },
 ]

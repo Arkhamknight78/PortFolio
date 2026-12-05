@@ -53,9 +53,9 @@ p { margin: 0; }
               radial-gradient(500px 300px at 10% 10%, rgba(34, 211, 238, 0.07), transparent 70%);
 }
 /* aurora: three soft glows (green, cyan, violet) across the top of the hero,
-   drifting slowly. Sits above the grid's mask so it is not clipped by it. */
+   drifting slowly. Inset 4% so the ±3% drift never widens the page. */
 .aurora {
-  position: absolute; top: -20vh; left: 0; right: 0; height: 90vh; z-index: -1; pointer-events: none; overflow: hidden;
+  position: absolute; top: -20vh; left: 4%; right: 4%; height: 90vh; z-index: -1; pointer-events: none;
   background:
     radial-gradient(40% 55% at 18% 35%, rgba(34, 211, 238, 0.30), transparent 70%),
     radial-gradient(38% 50% at 52% 25%, rgba(74, 222, 128, 0.24), transparent 70%),
@@ -227,6 +227,8 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
 .packet.is-back { background: var(--accent-2); box-shadow: 0 0 6px var(--accent-2); animation-name: packet-back; animation-delay: .8s; left: 100%; }
 @keyframes packet-back { from { left: 100%; } to { left: -8px; } }
 .sysdesign-caption { color: var(--muted); font-size: 14px; margin-top: 16px; }
+.sysdesign-source { font-family: var(--mono); font-size: 13px; color: var(--accent); white-space: nowrap; }
+.sysdesign-source:hover { text-decoration: underline; }
 
 /* ---------- projects ---------- */
 .projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
