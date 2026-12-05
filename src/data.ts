@@ -127,7 +127,7 @@ export const experience: Job[] = [
     company: 'SaaSLabs Software',
     product: 'JustCall',
     role: 'Software Development Engineer (SDE-1)',
-    period: 'May 2025 — Jun 2026',
+    period: 'Jun 2025 — Jun 2026',
     location: 'Noida',
     points: [
       'Improved contact search on large sharded datasets by redesigning retrieval workflows and adding composite indexes, cutting p99 latency from 25s to 1.3s and p99.9 from 5 min to 8s, and eliminating production queries running 2000+ seconds.',
@@ -145,7 +145,7 @@ export const experience: Job[] = [
   {
     company: 'BluSmart Mobility',
     role: 'Software Engineer Intern',
-    period: 'Feb 2025 — June 2025',
+    period: 'Feb 2025 — Jun 2025',
     location: 'Gurugram',
     points: [
       'Fixed critical backend bugs and re-engineered Slack alerting logic in Spring Boot for more reliable monitoring.',
@@ -347,17 +347,17 @@ export const saaslabsDesigns: SystemDesignView[] = [
       {
         title: 'Contacts service',
         nodes: [
-          { label: 'Contacts API', sub: 'page by offset' },
+          { label: 'Contacts API', sub: 'id > lastId · LIMIT 10,001' },
           { label: 'MySQL', sub: 'contacts store' },
         ],
-        link: { label: 'offset ⇄ page + hasNext', kind: 'loop' },
+        link: { label: 'lastId ⇄ 10k rows + hasNext', kind: 'loop' },
       },
       {
         title: 'Report service',
         accent: true,
         entry: 'Export request',
         nodes: [
-          { label: 'Pagination loop', sub: 'offset += limit' },
+          { label: 'Keyset cursor', sub: 'lastId = 10,000th row' },
           { label: 'Page appender', sub: 'one page at a time' },
         ],
         link: { label: 'append each page' },
@@ -371,8 +371,8 @@ export const saaslabsDesigns: SystemDesignView[] = [
     ],
     steps: [
       'An export request hits the report service.',
-      'The report service asks the contacts service for the next batch; it returns up to 10k records from MySQL plus a hasNext flag.',
-      'Each page is appended to the export object on Google Cloud Storage, then the offset moves forward and the loop repeats.',
+      'The report service asks the contacts service for the rows after its cursor (lastId). MySQL reads id > lastId with LIMIT 10,001: the first 10k are returned, and the extra row only tells the service whether hasNext is true.',
+      'Each page is appended to the export object on Google Cloud Storage, then lastId becomes the id of the 10,000th row and the loop repeats, so the lookahead row is fetched again as the first row of the next batch.',
       'When hasNext is false, the object is packed into a CSV and the email service is triggered to deliver it.',
     ],
   },
