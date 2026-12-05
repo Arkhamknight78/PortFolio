@@ -301,26 +301,44 @@ export const saaslabsDesigns: SystemDesignView[] = [
     ],
   },
   {
-    id: 'aiva',
-    title: 'Outbound AIVA orchestration',
+    id: 'search',
+    title: 'Call logs contact search',
     caption:
-      'One API fronts AI-powered outbound calling. Every request is consent-checked, has its dynamic variables resolved and is rate limited before being fanned out to the AI and Voice platforms.',
+      'One contact name can map to thousands of phone numbers, so paging through matching contacts and then looking for their calls missed results. The search now starts from the numbers that actually had calls in the date range, read from a pre-aggregated call activity store fed by Pub/Sub events and backfilled by Golang jobs.',
     columns: [
-      { title: 'Callers', nodes: [{ label: 'Public API' }, { label: 'Zapier trigger' }, { label: 'Campaigns' }] },
       {
-        title: 'Orchestration API',
-        accent: true,
+        title: 'Event pipeline',
         nodes: [
-          { label: 'Consent validation', sub: 'reject if no opt-in' },
-          { label: 'Variable resolver', sub: 'dynamic call context' },
-          { label: 'Rate limiter', sub: 'throttle outbound' },
+          { label: 'Call events', sub: 'via Pub/Sub' },
+          { label: 'Golang backfill', sub: 'historical calls' },
         ],
+        link: { label: 'pre-aggregate' },
       },
-      { title: 'Platforms', nodes: [{ label: 'AI Voice Agent', sub: 'conversation' }, { label: 'Voice platform', sub: 'telephony' }] },
-      { title: 'Result', nodes: [{ label: 'Outbound AI call' }] },
+      {
+        title: 'Call activity store',
+        nodes: [{ label: 'MySQL', sub: 'composite indexes' }],
+        link: { label: 'distinct numbers in date range', kind: 'duplex' },
+      },
+      {
+        title: 'Call logs search',
+        accent: true,
+        entry: 'Search request',
+        nodes: [
+          { label: 'Active numbers', sub: 'selected date range' },
+          { label: 'Contact matcher', sub: 'applies search criteria' },
+        ],
+        link: { label: 'cross-reference by number', kind: 'duplex' },
+      },
+      { title: 'Contact records', nodes: [{ label: 'Matching contacts', sub: 'with call activity' }] },
+    ],
+    steps: [
+      'Call events flow through Pub/Sub into a MySQL call activity store that pre-aggregates which phone numbers had calls, per customer and date. Golang backfill jobs filled in historical data.',
+      'A search arrives with a date range and contact search criteria.',
+      'The search reads the distinct phone numbers with call activity in that range from the pre-aggregated table.',
+      'Those numbers are cross-referenced with contact records using the search criteria, so only contacts that actually had calls are considered.',
     ],
   },
-  {
+    {
     id: 'export',
     title: 'Bulk contact export',
     caption:
@@ -359,41 +377,23 @@ export const saaslabsDesigns: SystemDesignView[] = [
     ],
   },
   {
-    id: 'search',
-    title: 'Call logs contact search',
+    id: 'aiva',
+    title: 'Outbound AIVA orchestration',
     caption:
-      'One contact name can map to thousands of phone numbers, so paging through matching contacts and then looking for their calls missed results. The search now starts from the numbers that actually had calls in the date range, read from a pre-aggregated call activity store fed by Pub/Sub events and backfilled by Golang jobs.',
+      'One API fronts AI-powered outbound calling. Every request is consent-checked, has its dynamic variables resolved and is rate limited before being fanned out to the AI and Voice platforms.',
     columns: [
+      { title: 'Callers', nodes: [{ label: 'Public API' }, { label: 'Zapier trigger' }, { label: 'Campaigns' }] },
       {
-        title: 'Event pipeline',
-        nodes: [
-          { label: 'Call events', sub: 'via Pub/Sub' },
-          { label: 'Golang backfill', sub: 'historical calls' },
-        ],
-        link: { label: 'pre-aggregate' },
-      },
-      {
-        title: 'Call activity store',
-        nodes: [{ label: 'MySQL', sub: 'composite indexes' }],
-        link: { label: 'distinct numbers in date range', kind: 'duplex' },
-      },
-      {
-        title: 'Call logs search',
+        title: 'Orchestration API',
         accent: true,
-        entry: 'Search request',
         nodes: [
-          { label: 'Active numbers', sub: 'selected date range' },
-          { label: 'Contact matcher', sub: 'applies search criteria' },
+          { label: 'Consent validation', sub: 'reject if no opt-in' },
+          { label: 'Variable resolver', sub: 'dynamic call context' },
+          { label: 'Rate limiter', sub: 'throttle outbound' },
         ],
-        link: { label: 'cross-reference by number', kind: 'duplex' },
       },
-      { title: 'Contact records', nodes: [{ label: 'Matching contacts', sub: 'with call activity' }] },
-    ],
-    steps: [
-      'Call events flow through Pub/Sub into a MySQL call activity store that pre-aggregates which phone numbers had calls, per customer and date. Golang backfill jobs filled in historical data.',
-      'A search arrives with a date range and contact search criteria.',
-      'The search reads the distinct phone numbers with call activity in that range from the pre-aggregated table.',
-      'Those numbers are cross-referenced with contact records using the search criteria, so only contacts that actually had calls are considered.',
+      { title: 'Platforms', nodes: [{ label: 'AI Voice Agent', sub: 'conversation' }, { label: 'Voice platform', sub: 'telephony' }] },
+      { title: 'Result', nodes: [{ label: 'Outbound AI call' }] },
     ],
   },
 ]
