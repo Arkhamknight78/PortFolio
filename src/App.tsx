@@ -88,7 +88,7 @@ function Hero() {
         <p className="lede">{profile.tagline}</p>
         <div className="hero-cta">
           <a className="btn" href="#projects">See the systems</a>
-          <a className="btn btn-ghost" href={`mailto:${profile.email}`}>Get in touch</a>
+          <a className="btn btn-ghost" href="#contact">Get in touch</a>
         </div>
         <div className="socials">
           <a href={profile.links.github} target="_blank" rel="noreferrer"><GitHubIcon /> GitHub</a>
